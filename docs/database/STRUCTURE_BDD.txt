@@ -1,0 +1,26 @@
+# Base de données
+
+Technologie :
+
+PostgreSQL (Supabase)
+
+Principes :
+
+- 3NF
+- ACID
+- UUID
+- Contraintes SQL
+- Indexation intelligente
+
+Une table représente un concept métier.
+
+Exemple :
+
+users
+stores
+products
+orders
+
+Aucune duplication inutile.
+
+Les lectures fréquentes peuvent être optimisées par dénormalisation contrôlée.

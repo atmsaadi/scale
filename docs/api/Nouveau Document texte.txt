@@ -1,0 +1,19 @@
+# API
+
+Toutes les opérations de l'application transitent par des services.
+
+Exemples :
+
+AuthService
+
+ProductService
+
+OrderService
+
+AIService
+
+ShopService
+
+Les services ne doivent jamais accéder directement à l'interface utilisateur.
+
+La couche UI appelle uniquement les use cases ou les controllers.

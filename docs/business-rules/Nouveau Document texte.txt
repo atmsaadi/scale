@@ -1,0 +1,45 @@
+# Règles métier
+
+Ce document décrit les règles fonctionnelles de Scale.
+
+## Plans
+
+Gratuit
+
+- 3 produits
+- commandes illimitées
+- pas d'IA
+
+Pro
+
+- 10 produits
+- commercial IA
+
+Pro+
+
+- illimité
+
+## Produits
+
+Un produit appartient à une seule boutique.
+
+Un produit possède :
+
+- plusieurs images
+- plusieurs attributs
+- plusieurs variantes
+
+## Commandes
+
+Une commande doit toujours :
+
+- appartenir à une boutique
+- posséder au moins un article
+
+## IA
+
+Chaque boutique possède son propre agent IA.
+
+Les conversations sont historisées.
+
+Les commandes créées par l'IA sont enregistrées dans le système principal.

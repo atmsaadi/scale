@@ -1,0 +1,41 @@
+# Architecture Logicielle
+
+Scale suit une architecture :
+
+- Modular Monolith
+- Feature First
+- Clean Architecture simplifiée
+
+Chaque fonctionnalité métier est isolée dans son propre module.
+
+Exemple :
+
+Auth
+Products
+Orders
+AI
+Shop
+
+Chaque module contient :
+
+data/
+domain/
+presentation/
+widgets/
+
+Cette architecture facilite :
+
+- la maintenance
+- les tests
+- les évolutions futures
+- la scalabilité
+
+Les dépendances doivent toujours respecter :
+
+Presentation
+↓
+Domain
+↓
+Data
+
+Jamais l'inverse.

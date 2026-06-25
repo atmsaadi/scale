@@ -1,0 +1,34 @@
+SCALE DATABASE
+
+users
+│
+└── stores
+     │
+     ├── subscriptions
+     │    └── plans
+     │
+     ├── products
+     │    ├── product_images
+     │    ├── attributes
+     │    │    └── attribute_values
+     │    ├── variants
+     │    │    └── variant_options
+     │    └── public_links
+     │
+     ├── customers
+     │
+     ├── orders
+     │    └── order_items
+     │
+     ├── ai_agents
+     │
+     └── conversations
+          └── messages
+
+FUTURE CRM
+
+customers
+│
+├── customer_notes
+├── customer_tags
+└── customer_activities

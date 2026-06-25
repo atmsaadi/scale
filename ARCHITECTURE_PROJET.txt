@@ -1,0 +1,64 @@
+SCALE - ARCHITECTURE
+
+ROOT
+│
+├── assets
+│   ├── images
+│   ├── icons
+│   ├── fonts
+│   └── animations
+│
+├── docs
+│   ├── architecture
+│   ├── database
+│   ├── api
+│   └── business-rules
+│
+├── supabase
+│   ├── migrations
+│   ├── seeds
+│   ├── functions
+│   └── policies
+│
+├── lib
+│
+│   ├── app
+│   │   ├── app.dart
+│   │   ├── providers.dart
+│   │   ├── dependency_injection.dart
+│   │   └── app_initializer.dart
+│
+│   ├── core
+│   │   ├── constants
+│   │   ├── database
+│   │   ├── network
+│   │   ├── services
+│   │   ├── storage
+│   │   ├── theme
+│   │   ├── utils
+│   │   ├── validators
+│   │   └── errors
+│
+│   ├── shared
+│   │   ├── widgets
+│   │   ├── layouts
+│   │   ├── dialogs
+│   │   ├── forms
+│   │   └── models
+│
+│   ├── routes
+│
+│   └── modules
+│       ├── auth
+│       ├── store
+│       ├── subscription
+│       ├── products
+│       ├── customers
+│       ├── orders
+│       ├── shop
+│       ├── ai
+│       ├── profile
+│       ├── settings
+│       └── analytics
+│
+└── test
