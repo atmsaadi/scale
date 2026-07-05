@@ -33,6 +33,16 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<UserProfile> verifyOtp({required String phone, required String token}) {
+    return _remoteDatasource.verifyOtp(phone: phone, token: token);
+  }
+
+  @override
+  Future<void> resendOtp({required String phone}) {
+    return _remoteDatasource.resendOtp(phone: phone);
+  }
+
+  @override
   Future<void> resetPasswordForPhone(String phone) {
     return _remoteDatasource.resetPasswordForPhone(phone);
   }

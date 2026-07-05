@@ -13,6 +13,13 @@ class Store {
   final double? latitude;
   final double? longitude;
   final String? logoUrl;
+  final String? bannerUrl;
+  final String? facebookUrl;
+  final String? instagramUrl;
+  final String? tiktokUrl;
+  final bool isDeliveryEnabled;
+  final bool isFreeDeliveryEnabled;
+  final String? deliveryNotes;
   final bool isActive;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -32,6 +39,13 @@ class Store {
     this.latitude,
     this.longitude,
     this.logoUrl,
+    this.bannerUrl,
+    this.facebookUrl,
+    this.instagramUrl,
+    this.tiktokUrl,
+    this.isDeliveryEnabled = false,
+    this.isFreeDeliveryEnabled = false,
+    this.deliveryNotes,
     required this.isActive,
     required this.createdAt,
     required this.updatedAt,

@@ -1,0 +1,5 @@
+{
+  "imports": {
+    "@google/genai": "jsr:@google/genai@^1.14.0"
+  }
+}

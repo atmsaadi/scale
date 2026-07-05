@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../core/theme/app_colors.dart';
-import 'scale_brand.dart';
+import 'package:scale/core/theme/app_colors.dart';
 
 class AuthLayout extends StatelessWidget {
   final Widget child;
@@ -16,45 +15,30 @@ class AuthLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final canPop = context.canPop();
+    final size = MediaQuery.sizeOf(context);
+    final screenWidth = size.width;
     
     return Scaffold(
-      body: Stack(
-        children: [
-          // Background Image with fallback gradient
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/hero-auth.webp',
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Color(0xFFE2F0FD), Color(0xFFF1F7FC)],
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-          
-          // Scrollable layout content
-          SafeArea(
-            child: Column(
-              children: [
-                // Top Custom Navigation Bar
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      if (showBackButton && canPop)
-                        Align(
-                          alignment: Alignment.centerLeft,
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Header: Back Button or Scale Logo
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              child: SizedBox(
+                height: 48,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    if (showBackButton && canPop)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: InkWell(
+                          onTap: () => context.pop(),
+                          borderRadius: BorderRadius.circular(100),
                           child: Container(
-                            height: 40.0,
-                            width: 40.0,
+                            height: 40,
+                            width: 40,
                             decoration: const BoxDecoration(
                               color: Colors.white,
                               shape: BoxShape.circle,
@@ -66,32 +50,41 @@ class AuthLayout extends StatelessWidget {
                                 )
                               ],
                             ),
-                            child: IconButton(
-                              icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary, size: 20.0),
-                              padding: EdgeInsets.zero,
-                              onPressed: () => context.pop(),
-                            ),
+                            child: const Icon(Icons.arrow_back, color: AppColors.textPrimary, size: 20),
                           ),
                         ),
-                      const Center(
-                        child: ScaleBrand(),
                       ),
-                    ],
-                  ),
+                    
+                    // "Scale" title - centered if back button is shown, otherwise top-left
+                    Align(
+                      alignment: (showBackButton && canPop) ? Alignment.center : Alignment.centerLeft,
+                      child: const Text(
+                        'Scale',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w900,
+                          color: AppColors.textPrimary,
+                          letterSpacing: -0.8,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                
-                // Form/Layout Content Scrollable
-                Expanded(
-                  child: SingleChildScrollView(
-                    physics: const ClampingScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-                    child: child,
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-        ],
+            
+            // Layout Content
+            Expanded(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: EdgeInsets.symmetric(
+                  horizontal: screenWidth * 0.08,
+                ),
+                child: child,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

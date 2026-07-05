@@ -15,6 +15,12 @@ abstract class AuthRepository {
     String? address,
   });
 
+  /// Verifies a phone number with an OTP token.
+  Future<UserProfile> verifyOtp({required String phone, required String token});
+
+  /// Resends the OTP token to the user's phone.
+  Future<void> resendOtp({required String phone});
+
   /// Sends a password reset request (WhatsApp OTP placeholder).
   Future<void> resetPasswordForPhone(String phone);
 

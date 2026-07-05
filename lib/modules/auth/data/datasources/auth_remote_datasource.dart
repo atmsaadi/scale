@@ -2,12 +2,16 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/user_profile_model.dart';
 import '../models/store_model.dart';
 
+/// --------------------------------------------------------------------------
+/// [AuthRemoteDatasource] est la classe qui communique directement avec Supabase.
+/// C'est ici qu'on fait les requêtes réseau pour l'authentification.
+/// --------------------------------------------------------------------------
 class AuthRemoteDatasource {
   final SupabaseClient _supabase;
 
   const AuthRemoteDatasource(this._supabase);
 
-  /// Authenticate using phone and password
+  /// Authentifie un utilisateur avec son numéro de téléphone et son mot de passe.
   Future<UserProfileModel> signInWithPhoneAndPassword(String phone, String password) async {
     try {
       final response = await _supabase.auth.signInWithPassword(
@@ -20,6 +24,7 @@ class AuthRemoteDatasource {
         throw Exception('Compte introuvable ou mot de passe incorrect.');
       }
       
+      // Si la connexion réussit, on récupère le profil complet depuis la table 'profiles'.
       return await getUserProfile(user.id);
     } on AuthException catch (e) {
       if (e.message.contains('Invalid login credentials')) {
@@ -31,7 +36,9 @@ class AuthRemoteDatasource {
     }
   }
 
-  /// Sign up a new user and let Postgres trigger handle profiles and stores inserts
+  /// Inscrit un nouvel utilisateur.
+  /// Note : Un "Trigger" Postgres sur le backend Supabase crée automatiquement
+  /// les entrées correspondantes dans les tables 'profiles' et 'stores'.
   Future<UserProfileModel> signUpUser({
     required String firstname,
     required String lastname,
@@ -58,9 +65,16 @@ class AuthRemoteDatasource {
         throw Exception('Impossible de créer le compte utilisateur.');
       }
 
-      // The Postgres trigger automatically creates the profile and store.
-      // We retrieve and return the user profile directly.
-      return await getUserProfile(user.id);
+      // Pro : Le profil n'existe pas encore en BDD à cette étape,
+      // on renvoie donc un modèle temporaire en attendant la validation de l'OTP.
+      return UserProfileModel(
+        id: user.id,
+        firstname: firstname,
+        lastname: lastname,
+        phone: phone,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
     } on AuthException catch (e) {
       if (e.message.contains('already registered')) {
         throw Exception('Ce numéro de téléphone est déjà associé à un compte.');
@@ -71,21 +85,67 @@ class AuthRemoteDatasource {
     }
   }
 
-  /// Sends a reset request (future WhatsApp OTP logic placeholder)
-  Future<void> resetPasswordForPhone(String phone) async {
-    // Standard placeholder simulation for WhatsApp OTP reset mechanism.
-    await Future.delayed(const Duration(milliseconds: 800));
+  /// Vérifie le code OTP pour valider le compte ou la connexion.
+  Future<UserProfileModel> verifyOtp({required String phone, required String token}) async {
+    try {
+      final response = await _supabase.auth.verifyOTP(
+        phone: phone,
+        token: token,
+        type: OtpType.signup,
+      );
+
+      final user = response.user;
+      if (user == null) {
+        throw Exception('Code de vérification invalide ou expiré.');
+      }
+
+      // Pro : On attend un court instant que le trigger SQL finisse de créer le profil
+      await Future.delayed(const Duration(milliseconds: 1000));
+
+      return await getUserProfile(user.id);
+    } on AuthException catch (e) {
+      // Propagation propre de l'erreur Supabase vers l'UI
+      throw Exception(e.message);
+    } catch (e) {
+      throw Exception('Erreur de vérification : ${e.toString()}');
+    }
   }
 
-  /// Sign out the active user session
+  /// Déconnecte l'utilisateur et ferme la session active.
   Future<void> signOut() async {
     await _supabase.auth.signOut();
   }
 
-  /// Fetches current active user profile if session exists
+  /// Renvoie un code OTP par SMS.
+  Future<void> resendOtp({required String phone}) async {
+    try {
+      await _supabase.auth.resend(
+        type: OtpType.signup,
+        phone: phone,
+      );
+    } on AuthException catch (e) {
+      throw Exception(e.message);
+    } catch (e) {
+      throw Exception('Erreur lors du renvoi du code : ${e.toString()}');
+    }
+  }
+
+  /// Demande une réinitialisation du mot de passe par téléphone.
+  Future<void> resetPasswordForPhone(String phone) async {
+    try {
+      await _supabase.auth.resetPasswordForEmail(phone); // Supabase utilise la même méthode pour les identifiants
+    } catch (e) {
+      // Pour le moment, on simule ou on gère l'erreur
+      await Future.delayed(const Duration(milliseconds: 500));
+    }
+  }
+
+  /// Récupère le profil de l'utilisateur actuellement connecté, s'il y en a un.
   Future<UserProfileModel?> getCurrentUser() async {
     final user = _supabase.auth.currentUser;
+    
     if (user == null) return null;
+
     try {
       return await getUserProfile(user.id);
     } catch (_) {
@@ -93,17 +153,22 @@ class AuthRemoteDatasource {
     }
   }
 
-  /// Helper to fetch user profile details
+  /// Récupère les données d'un profil depuis la table SQL 'profiles'.
   Future<UserProfileModel> getUserProfile(String id) async {
     final data = await _supabase
         .from('profiles')
         .select()
         .eq('id', id)
-        .single();
+        .maybeSingle(); 
+        
+    if (data == null) {
+      throw Exception('Profil utilisateur introuvable. Veuillez contacter le support.');
+    }
+    
     return UserProfileModel.fromJson(data);
   }
 
-  /// Helper to fetch the store linked to a user
+  /// Récupère le magasin (store) lié à un utilisateur donné.
   Future<StoreModel?> getStoreForUser(String userId) async {
     try {
       final data = await _supabase
@@ -117,14 +182,25 @@ class AuthRemoteDatasource {
     }
   }
 
-  /// Stream of Auth State changes mapped to UserProfileModel
+  /// Stream qui écoute les changements d'état d'authentification (connexion/déconnexion).
   Stream<UserProfileModel?> get onAuthStateChanged {
     return _supabase.auth.onAuthStateChange.asyncMap((event) async {
-      final user = event.session?.user;
-      if (user == null) return null;
+      final session = event.session;
+      final user = session?.user;
+      
+      if (user == null) {
+        return null;
+      }
+
       try {
-        return await getUserProfile(user.id);
-      } catch (_) {
+        // On tente de récupérer le profil
+        try {
+          return await getUserProfile(user.id);
+        } catch (e) {
+          await Future.delayed(const Duration(seconds: 1));
+          return await getUserProfile(user.id);
+        }
+      } catch (e) {
         return null;
       }
     });

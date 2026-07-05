@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
-import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/app_colors.dart';
 
 class ScaleBrand extends StatelessWidget {
-  const ScaleBrand({super.key});
+  final double fontSize;
+  const ScaleBrand({super.key, this.fontSize = 22});
 
   @override
   Widget build(BuildContext context) {
-    return const Text(
+    return Text(
       'Scale',
-      style: AppTextStyles.brandTitle,
-      textAlign: TextAlign.center,
+      style: TextStyle(
+        fontSize: fontSize,
+        fontWeight: FontWeight.w900,
+        color: AppColors.textPrimary,
+        letterSpacing: -0.8,
+      ),
     );
   }
 }

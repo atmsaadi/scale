@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../routes/app_routes.dart';
 import '../core/theme/app_theme.dart';
+import '../shared/widgets/scale_background.dart';
 
 // --------------------------------------------------------------------------
 // ScaleApp est le widget (composant visuel) "racine" de ton application.
@@ -28,6 +29,11 @@ class ScaleApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false, // Enlève la petite bannière rouge "DEBUG" en haut à droite
       theme: AppTheme.lightTheme, // On applique nos couleurs et styles définis dans AppTheme
       routerConfig: router, // On donne notre système de navigation à l'application
+      builder: (context, child) {
+        return ScaleBackground(
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
     );
   }
 }

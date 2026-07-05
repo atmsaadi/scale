@@ -1,54 +1,77 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../modules/auth/presentation/pages/login_page.dart';
-import '../modules/auth/presentation/pages/register_page.dart';
-import '../modules/auth/presentation/pages/forgot_password_page.dart';
-import '../modules/auth/presentation/pages/home_page.dart';
-import '../modules/auth/presentation/state/auth_notifier.dart';
-import '../modules/auth/presentation/state/auth_state.dart';
+import '../modules/auth/auth_routes.dart';
+import '../modules/profile/profile_routes.dart';
+import '../modules/products/products_routes.dart';
+import '../modules/orders/orders_routes.dart';
+import '../modules/ai/ai_routes.dart';
+import '../modules/auth/presentation/providers/auth_notifier.dart';
+import '../modules/auth/presentation/providers/auth_state.dart';
 import 'route_names.dart';
 
+/// Un ChangeNotifier qui écoute l'état d'authentification Riverpod.
+class RouterNotifier extends ChangeNotifier {
+  void update() {
+    notifyListeners();
+  }
+}
+
+final routerNotifierProvider = Provider<RouterNotifier>((ref) {
+  final notifier = RouterNotifier();
+  ref.listen<AuthState>(
+    authNotifierProvider,
+    (previous, next) => notifier.update(),
+  );
+  return notifier;
+});
+
 final routerProvider = Provider<GoRouter>((ref) {
-  // Watching the authNotifierProvider will cause the router to rebuild 
-  // whenever the authentication state changes, triggering redirection.
-  final authState = ref.watch(authNotifierProvider);
+  final listenable = ref.watch(routerNotifierProvider);
 
   return GoRouter(
     initialLocation: RouteNames.login,
     debugLogDiagnostics: true,
+    refreshListenable: listenable,
     routes: [
-      GoRoute(
-        path: RouteNames.login,
-        builder: (context, state) => const LoginPage(),
-      ),
-      GoRoute(
-        path: RouteNames.register,
-        builder: (context, state) => const RegisterPage(),
-      ),
-      GoRoute(
-        path: RouteNames.forgotPassword,
-        builder: (context, state) => const ForgotPasswordPage(),
-      ),
-      GoRoute(
-        path: RouteNames.home,
-        builder: (context, state) => const HomePage(),
-      ),
+      ...AuthRoutes.routes,
+      ...ProfileRoutes.routes,
+      ...ProductsRoutes.routes,
+      ...OrdersRoutes.routes,
+      ...AiRoutes.routes,
     ],
     redirect: (context, state) {
-      final isLoggedIn = authState is Authenticated;
-      final isGoingToAuth = state.matchedLocation == RouteNames.login ||
-          state.matchedLocation == RouteNames.register ||
-          state.matchedLocation == RouteNames.forgotPassword;
+      final authState = ref.read(authNotifierProvider);
+      final path = state.matchedLocation;
 
-      if (!isLoggedIn) {
-        // User is not authenticated: only allow accessing auth paths
-        if (isGoingToAuth) return null;
-        return RouteNames.login;
-      } else {
-        // User is authenticated: redirect auth paths to home
-        if (isGoingToAuth) return RouteNames.home;
+      // 1. BESOIN DE VÉRIFICATION
+      if (authState is AuthNeedsVerification) {
+        if (path != RouteNames.verifyOtp) {
+          final phone = Uri.encodeComponent(authState.phone);
+          return '${RouteNames.verifyOtp}?phone=$phone';
+        }
         return null;
       }
+
+      // 2. AUTHENTIFIÉ
+      if (authState is Authenticated) {
+        if (path == RouteNames.login || path == RouteNames.register || path == RouteNames.verifyOtp) {
+          return RouteNames.home;
+        }
+        return null;
+      }
+
+      // 3. NON CONNECTÉ
+      final isAuthPath = path == RouteNames.login || 
+                         path == RouteNames.register || 
+                         path == RouteNames.forgotPassword || 
+                         path == RouteNames.verifyOtp;
+
+      if (!isAuthPath) {
+        return RouteNames.login;
+      }
+
+      return null;
     },
   );
 });

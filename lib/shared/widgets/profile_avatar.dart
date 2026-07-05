@@ -1,57 +1,42 @@
 import 'package:flutter/material.dart';
-import '../../core/theme/app_colors.dart';
+import 'package:scale/core/theme/app_colors.dart';
 
 class ProfileAvatar extends StatelessWidget {
   final String name;
   final double radius;
-  final VoidCallback? onTap;
   final bool isDark;
 
   const ProfileAvatar({
     super.key,
     required this.name,
-    this.radius = 20.0,
-    this.onTap,
+    this.radius = 18,
     this.isDark = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    final initial = name.isNotEmpty ? name.trim()[0].toUpperCase() : 'S';
-    
-    final backgroundColor = isDark 
-        ? AppColors.primary 
-        : const Color(0xFFE2E8F0); // Light gray for light theme avatar
-        
-    final textColor = isDark 
-        ? AppColors.onPrimary 
-        : AppColors.textPrimary;
+    final String initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
 
-    final avatar = Container(
+    return Container(
       width: radius * 2,
       height: radius * 2,
       decoration: BoxDecoration(
-        color: backgroundColor,
+        color: isDark ? AppColors.textPrimary : Colors.white,
         shape: BoxShape.circle,
+        border: Border.all(
+          color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black12,
+          width: 1,
+        ),
       ),
       alignment: Alignment.center,
       child: Text(
         initial,
         style: TextStyle(
+          color: isDark ? Colors.white : AppColors.textPrimary,
           fontSize: radius * 0.9,
-          fontWeight: FontWeight.w700,
-          color: textColor,
+          fontWeight: FontWeight.w900,
         ),
       ),
     );
-
-    if (onTap != null) {
-      return GestureDetector(
-        onTap: onTap,
-        child: avatar,
-      );
-    }
-    
-    return avatar;
   }
 }

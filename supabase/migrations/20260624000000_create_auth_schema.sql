@@ -49,30 +49,36 @@ ALTER TABLE public.stores ENABLE ROW LEVEL SECURITY;
 
 
 -- 4. RLS POLICIES FOR PROFILES
+DROP POLICY IF EXISTS "Users can view their own profile" ON public.profiles;
 CREATE POLICY "Users can view their own profile"
     ON public.profiles FOR SELECT
     USING (auth.uid() = id);
 
+DROP POLICY IF EXISTS "Users can update their own profile" ON public.profiles;
 CREATE POLICY "Users can update their own profile"
     ON public.profiles FOR UPDATE
     USING (auth.uid() = id)
     WITH CHECK (auth.uid() = id);
 
+DROP POLICY IF EXISTS "Users can insert their own profile" ON public.profiles;
 CREATE POLICY "Users can insert their own profile"
     ON public.profiles FOR INSERT
     WITH CHECK (auth.uid() = id);
 
 
 -- 5. RLS POLICIES FOR STORES
+DROP POLICY IF EXISTS "Users can view their own store" ON public.stores;
 CREATE POLICY "Users can view their own store"
     ON public.stores FOR SELECT
     USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update their own store" ON public.stores;
 CREATE POLICY "Users can update their own store"
     ON public.stores FOR UPDATE
     USING (auth.uid() = user_id)
     WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert their own store" ON public.stores;
 CREATE POLICY "Users can insert their own store"
     ON public.stores FOR INSERT
     WITH CHECK (auth.uid() = user_id);
@@ -91,6 +97,16 @@ DECLARE
     v_slug VARCHAR;
     v_counter INTEGER := 1;
 BEGIN
+    -- Check if profile already exists to prevent duplicate runs
+    IF EXISTS (SELECT 1 FROM public.profiles WHERE id = NEW.id) THEN
+        RETURN NEW;
+    END IF;
+
+    -- Check if the user is confirmed (either phone, email, or general confirmation)
+    IF NEW.phone_confirmed_at IS NULL AND NEW.email_confirmed_at IS NULL AND NEW.confirmed_at IS NULL THEN
+        RETURN NEW;
+    END IF;
+
     -- Extract values from user_metadata JSON
     v_firstname := NEW.raw_user_meta_data->>'firstname';
     v_lastname := NEW.raw_user_meta_data->>'lastname';
@@ -152,5 +168,5 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 -- 7. TRIGGER LINKING
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
-    AFTER INSERT ON auth.users
+    AFTER INSERT OR UPDATE ON auth.users
     FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
